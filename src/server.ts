@@ -30,7 +30,7 @@ export const counts = {
 const INSTRUCTIONS = [
   `Public professional information about ${profile.developer.name}, taken from ${meta.site}/ (last updated ${meta.lastUpdatedDisplay}).`,
   'Every tool is read-only. Answers are limited to what the portfolio publishes: where it is silent, the honest answer is that it is not stated.',
-  'Skills come in tiers (core, working, exploring) and AI experience comes in evidence levels (shipped, stated, exploring). Keep those distinctions when repeating an answer.',
+  'Skills come in tiers (core, working, contributed, exploring) and AI experience comes in evidence levels (shipped, stated, exploring). Keep those distinctions when repeating an answer.',
 ].join(' ');
 
 // ------------------------------ shared pieces -----------------------------
@@ -200,7 +200,7 @@ export async function createServer(): Promise<McpServer> {
     {
       title: tool('get_technical_skills').title,
       description: tool('get_technical_skills').description,
-      inputSchema: z.object({ tier: z.enum(['all', 'core', 'working', 'exploring', 'tools']).optional().describe(param('get_technical_skills', 'tier')) }),
+      inputSchema: z.object({ tier: z.enum(['all', 'core', 'working', 'contributed', 'exploring', 'tools']).optional().describe(param('get_technical_skills', 'tier')) }),
       outputSchema: z.object({
         tiers: z.array(z.object({ tier: z.string(), meaning: z.string().describe('What being in this tier means'), items: z.array(z.string()) })),
         tools: z

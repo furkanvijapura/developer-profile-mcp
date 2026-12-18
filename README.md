@@ -12,7 +12,7 @@ Setup for other clients: [furkanvijapura.com/mcp](https://furkanvijapura.com/mcp
 
 ## What it serves
 
-- **9 read-only tools** with typed, structured output: profile, experience, skills by evidence level, mobile and AI expertise, project portfolio and details, services, and contact details with current availability
+- **10 read-only tools** with typed, structured output: profile, experience, education and certifications, skills by evidence level, mobile and AI expertise, project portfolio and details, services, and contact details with current availability
 - **Markdown resources**: the developer documents and every case study
 - **3 prompts**: summarize the developer, assess fit for a role, explain a project
 - **5 Agent Skills**, through the MCP Skills extension

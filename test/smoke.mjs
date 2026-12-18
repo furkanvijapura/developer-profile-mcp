@@ -106,10 +106,11 @@ await check('lists the tools, each read-only and titled', async () => {
 const toolCalls = {
   get_developer_profile: [{}],
   get_engineering_experience: [{}, { current_only: true }],
+  get_education_and_certifications: [{}],
   get_technical_skills: [{}, { tier: 'core' }, { tier: 'tools' }],
   get_mobile_engineering_expertise: [{}, { platform: 'ios' }, { platform: 'flutter' }, { platform: 'android' }],
   get_ai_engineering_expertise: [{}],
-  get_project_portfolio: [{}, { platform: 'android' }, { case_studies_only: true }],
+  get_project_portfolio: [{}, { platform: 'android' }, { case_studies_only: true }, { search: 'camera' }, { search: 'no such words here' }],
   get_project_details: [{ project: 'noize' }, { project: 'Avenu: The Real Estate Camera' }, { project: 'cardwhale' }],
   get_development_capabilities: [{}],
   get_contact_information: [{}],
@@ -141,7 +142,13 @@ if (thorough) await check('filters do what they say', async () => {
   assert(android.matched === android.liveApps.googlePlay, 'android count disagrees with the published count');
   const studies = (await client.callTool({ name: 'get_project_portfolio', arguments: { case_studies_only: true } })).structuredContent;
   assert(studies.matched === studies.liveApps.withCaseStudy, 'case study count disagrees with the published count');
-  return `${android.matched} on Google Play, ${studies.matched} case studies`;
+  const camera = (await client.callTool({ name: 'get_project_portfolio', arguments: { search: 'camera' } })).structuredContent;
+  assert(camera.matched > 0 && camera.projects.some((p) => p.id === 'avenu'), 'search "camera" did not find Avenu');
+  const none = (await client.callTool({ name: 'get_project_portfolio', arguments: { search: 'no such words here' } })).structuredContent;
+  assert(none.matched === 0 && none.projects.length === 0, 'a search with no matches should return an empty list');
+  const quals = (await client.callTool({ name: 'get_education_and_certifications', arguments: {} })).structuredContent;
+  assert(quals.education.length > 0 && quals.certifications.some((c) => c.url), 'education or certificate links missing');
+  return `${android.matched} on Google Play, ${studies.matched} case studies, search finds ${camera.matched} for camera`;
 });
 
 await check('an unknown project is a helpful tool error, not a crash', async () => {

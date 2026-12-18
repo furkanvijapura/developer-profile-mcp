@@ -1,4 +1,4 @@
-// The MCP surface: nine read-only tools, the developer documents as resources,
+// The MCP surface: ten read-only tools, the developer documents as resources,
 // three prompts, and the Agent Skills.
 //
 // Every fact comes from ./generated/profile.json, which the portfolio's own
@@ -180,6 +180,22 @@ export async function createServer(): Promise<McpServer> {
   );
 
   server.registerTool(
+    'get_education_and_certifications',
+    {
+      title: tool('get_education_and_certifications').title,
+      description: tool('get_education_and_certifications').description,
+      inputSchema: z.object({}),
+      outputSchema: z.object({
+        education: z.array(z.object({ title: z.string().describe('Degree and subject'), detail: z.string().describe('Institution, years, and grade where published') })),
+        certifications: z.array(Credential.describe('A certification; url opens the issuer\'s own page to verify it')),
+        ...Provenance,
+      }),
+      annotations: READ_ONLY,
+    },
+    async () => answer({ education: profile.education, certifications: profile.certifications })
+  );
+
+  server.registerTool(
     'get_technical_skills',
     {
       title: tool('get_technical_skills').title,
@@ -291,6 +307,7 @@ export async function createServer(): Promise<McpServer> {
       inputSchema: z.object({
         platform: z.enum(['all', 'ios', 'android']).optional().describe(param('get_project_portfolio', 'platform')),
         case_studies_only: z.boolean().optional().describe(param('get_project_portfolio', 'case_studies_only')),
+        search: z.string().trim().max(80).optional().describe(param('get_project_portfolio', 'search')),
       }),
       outputSchema: z.object({
         matched: z.number().describe('How many published apps this answer lists'),
@@ -302,11 +319,15 @@ export async function createServer(): Promise<McpServer> {
       }),
       annotations: READ_ONLY,
     },
-    async ({ platform = 'all', case_studies_only = false }) => {
+    async ({ platform = 'all', case_studies_only = false, search = '' }) => {
       const store = { ios: 'iOS', android: 'Android' } as const;
+      // Every word must appear somewhere in the app's own text.
+      const words = normalize(search).split(' ').filter(Boolean);
+      const haystack = (p: (typeof profile.projects)[number]) => normalize([p.name, p.category, p.description, ...(p.caseStudy?.stack ?? [])].join(' '));
       const projects = profile.projects
         .filter((p) => platform === 'all' || p.platforms.includes(store[platform]))
         .filter((p) => !case_studies_only || p.caseStudy !== null)
+        .filter((p) => words.every((w) => haystack(p).includes(w)))
         .map(summarize);
       return answer({ matched: projects.length, liveApps: profile.developer.liveApps, projects, personalProjects: profile.personalProjects, inProgressProjects: profile.inProgressProjects });
     }

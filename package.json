@@ -1,0 +1,23 @@
+{
+  "name": "furkan-vijapura-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only MCP server for Furkan Vijapura's public developer profile",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "node test/smoke.mjs",
+    "deploy": "npm run typecheck && wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.173.1"
+  }
+}

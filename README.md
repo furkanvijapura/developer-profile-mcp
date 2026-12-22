@@ -1,5 +1,7 @@
 # Developer Profile MCP server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-furkanvijapura-developer-profile-mcp-df293c45/badge.svg)](https://www.tensorblock.co/mcp/servers/github-furkanvijapura-developer-profile-mcp-df293c45)
+
 A read-only [Model Context Protocol](https://modelcontextprotocol.io) server that lets AI assistants answer questions about [Furkan Vijapura](https://furkanvijapura.com/), a lead mobile engineer working on iOS, Android and Flutter apps with AI integration and automation.
 
 **Connect:** `https://furkan-vijapura-mcp.furkanvijapura.workers.dev/mcp` (Streamable HTTP, no sign-in)
